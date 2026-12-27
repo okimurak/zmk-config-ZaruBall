@@ -23,6 +23,7 @@
 #define IPAD_RAISE  8
 #define MOUSE       9
 #define ADJUST      10
+#define WIN_SWITCH  11
 
 // スクロール量の設定
 
@@ -125,6 +126,32 @@
             display-name = "Toggle Layer Off";
             toggle-mode = "off";
         };
+
+        kt_on: key_toggle_on_only {
+            compatible = "zmk,behavior-key-toggle";
+            #binding-cells = <1>;
+            display-name = "Key Toggle On";
+            toggle-mode = "on";
+        };
+
+        kt_off: key_toggle_off_only {
+            compatible = "zmk,behavior-key-toggle";
+            #binding-cells = <1>;
+            display-name = "Key Toggle Off";
+            toggle-mode = "off";
+        };
+
+        // Same as &lt, but the hold side also closes the Alt+Tab switcher
+
+        lt_win_lower: lt_win_lower {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&mo_win_lower>, <&kp>;
+
+            display-name = "Windows Lower-Tap";
+        };
     };
 };
 
@@ -191,6 +218,44 @@
 
             label = "GLOBE_UPPER";
         };
+
+        // Alt+Tab switcher for Windows
+        // ZMK counts modifier presses, so Alt must be pressed only once.
+        // WIN_SWITCH goes on first and turns the same key into a plain Tab.
+        // Right Alt keeps this separate from the Left Alt key.
+
+        alt_tab: alt_tab {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings =
+                <&tog_on WIN_SWITCH>,
+                <&macro_wait_time 5>,
+                <&kt_on RIGHT_ALT>,
+                <&macro_tap_time 10>,
+                <&kp TAB>;
+        };
+
+        alt_tab_end: alt_tab_end {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&kt_off RIGHT_ALT &tog_off WIN_SWITCH>;
+        };
+
+        mo_win_lower: mo_win_lower {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings =
+                <&macro_press &mo WIN_LOWER>,
+                <&macro_pause_for_release>,
+                <&macro_release &mo WIN_LOWER>,
+                <&macro_tap &alt_tab_end>;
+        };
     };
 };
 
@@ -214,8 +279,8 @@
 &kp LA(GRAVE)       &kp N1      &kp N2  &kp N3    &kp N4        &kp N5                                    &kp KP_N7     &kp KP_N8  &kp KP_N9   &kp KP_DIVIDE                         &kp NUMBER_6  &kp N7  &kp N8     &kp N9   &kp N0    &kp MINUS
 &kp TAB             &kp Q       &kp W   &kp E     &kp R         &kp T                                     &kp KP_N4     &kp KP_N5  &kp KP_N6   &kp KP_MULTIPLY                       &kp Y         &kp U   &kp I      &kp O    &kp P     &kp EQUAL
 &kp LC(LEFT_SHIFT)  &kp A       &kp S   &kp D     &kp F         &kp G                    &kp INS          &kp KP_N1     &kp KP_N2  &kp KP_N3   &kp KP_MINUS       &kp LEFT_BRACKET   &kp H         &kp J   &kp K      &kp L    &kp SEMI  &kp APOS
-&kp LSHFT           &kp Z       &kp X   &kp C     &kp V         &kp B                    &kp GRAVE        &kp KP_ENTER  &kp KP_N0  &kp KP_DOT  &kp KP_PLUS        &kp RIGHT_BRACKET  &kp N         &kp M   &kp COMMA  &kp DOT  &kp FSLH  &lt WIN_LOWER BACKSLASH
-&CandE LCTRL LANG2  &kp C_MUTE          &kp LWIN  &kp LEFT_ALT  &SandS LEFT_SHIFT SPACE  &mo WIN_LOWER                                                            &lt WIN_RAISE RET  &kp BSPC                                            &SandS LC(LEFT_ALT) LANG1
+&kp LSHFT           &kp Z       &kp X   &kp C     &kp V         &kp B                    &kp GRAVE        &kp KP_ENTER  &kp KP_N0  &kp KP_DOT  &kp KP_PLUS        &kp RIGHT_BRACKET  &kp N         &kp M   &kp COMMA  &kp DOT  &kp FSLH  &lt_win_lower 0 BACKSLASH
+&CandE LCTRL LANG2  &kp C_MUTE          &kp LWIN  &kp LEFT_ALT  &SandS LEFT_SHIFT SPACE  &mo_win_lower                                                            &lt WIN_RAISE RET  &kp BSPC                                            &SandS LC(LEFT_ALT) LANG1
             >;
         };
 
@@ -226,7 +291,7 @@
 &trans    &kp F1     &kp F2    &kp F3    &kp F4     &kp F5                 &kp KP_NUMLOCK  &trans  &trans  &trans                  &kp F6   &kp F7                  &kp F8       &kp F9                   &kp F10        &trans
 &trans    &trans     &trans    &trans    &trans     &trans                 &trans          &trans  &trans  &trans                  &kp F11  &kp F12                 &trans       &trans                   &kp LS(LG(S))  &trans
 &kp CAPS  &trans     &trans    &kp UP    &trans     &kp HOME  &kp PG_UP    &trans          &trans  &trans  &trans    &kp C_VOL_UP  &trans   &trans                  &kp LG(TAB)  &trans                   &trans         &trans
-&trans    &trans     &kp LEFT  &kp DOWN  &kp RIGHT  &kp END   &kp PG_DN    &trans          &trans  &trans  &trans    &kp C_VOL_DN  &trans   &kp LC(LG(LEFT_ARROW))  &kp LA(TAB)  &kp LC(LG(RIGHT_ARROW))  &trans         &trans
+&trans    &trans     &kp LEFT  &kp DOWN  &kp RIGHT  &kp END   &kp PG_DN    &trans          &trans  &trans  &trans    &kp C_VOL_DN  &trans   &kp LC(LG(LEFT_ARROW))  &alt_tab     &kp LC(LG(RIGHT_ARROW))  &trans         &trans
 &trans    &kp RSHFT            &trans    &trans     &trans    &trans                                                 &trans        &kp DEL                                                                               &trans
             >;
         };
@@ -340,6 +405,18 @@
 &trans  &none         &none         &none         &none         &none         &rgb_ug RGB_BRI    &trans  &trans  &trans  &trans    &ind_bat  &out OUT_TOG    &none  &none  &none  &none  &none
 &trans  &none         &none         &none         &none         &none         &rgb_ug RGB_BRD    &trans  &trans  &trans  &trans    &ind_con  &studio_unlock  &none  &none  &none  &none  &none
 &trans  &kp C_MUTE                  &trans        &trans        &trans        &trans                                               &trans    &trans                                      &trans
+            >;
+        };
+
+        win_switch {
+            display-name = "Windows Switcher";
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans            &trans  &trans  &trans  &trans            &trans        &trans  &trans   &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans            &trans  &trans  &trans  &trans            &trans        &trans  &trans   &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans    &trans  &trans        &trans  &trans   &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans    &trans  &trans        &trans  &kp TAB  &trans  &trans  &trans
+&trans  &trans          &trans  &trans  &trans  &trans                                              &alt_tab_end  &trans                           &trans
             >;
         };
     };
